@@ -11,6 +11,8 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
+import { Public, Roles } from '../auth/decorators.js';
+import { Rol } from '../usuarios/entities/usuario.entity.js';
 import { CreateFotoDto } from './dto/create-foto.dto.js';
 import { QueryFotosDto } from './dto/query-fotos.dto.js';
 import { UpdateFotoDto } from './dto/update-foto.dto.js';
@@ -22,11 +24,13 @@ import type { PaginaFotos } from './fotos.service.js';
 export class FotosController {
   constructor(private readonly fotosService: FotosService) {}
 
+  @Public()
   @Get()
   findAll(@Query() filtro: QueryFotosDto): Promise<PaginaFotos> {
     return this.fotosService.findAll(filtro);
   }
 
+  @Public()
   @Get(':id')
   findOne(@Param('id', ParseIntPipe) id: number): Promise<Foto> {
     return this.fotosService.findOne(id);
@@ -45,6 +49,7 @@ export class FotosController {
     return this.fotosService.update(id, dto);
   }
 
+  @Roles(Rol.ADMIN)
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
   remove(@Param('id', ParseIntPipe) id: number): Promise<void> {

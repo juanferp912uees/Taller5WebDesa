@@ -1,4 +1,6 @@
 @api = http://localhost:3000/api
+@tokenAna = PEGA_AQUI_EL_TOKEN_DE_ANA
+@tokenAdmin = PEGA_AQUI_EL_TOKEN_DEL_ADMIN
 
 ### Listar con filtros
 GET {{api}}/fotos?min=3&max=5&q=foto&page=1&limit=5
@@ -20,3 +22,55 @@ PATCH {{api}}/fotos/21
 Content-Type: application/json
 
 { "calificacion": 5 }
+
+### Foto sin token: debe responder 401
+POST {{api}}/fotos
+Content-Type: application/json
+
+{}
+
+### Registrar a Ana: debe responder 201
+POST {{api}}/auth/registro
+Content-Type: application/json
+
+{
+  "nombre": "Ana",
+  "email": "ana@uees.edu.ec",
+  "password": "Secreta123"
+}
+
+### Repetir el registro de Ana: debe responder 409
+POST {{api}}/auth/registro
+Content-Type: application/json
+
+{
+  "nombre": "Ana",
+  "email": "ana@uees.edu.ec",
+  "password": "Secreta123"
+}
+
+### Iniciar sesión como Ana: copia access_token en @tokenAna
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "ana@uees.edu.ec",
+  "password": "Secreta123"
+}
+
+### Ana no puede eliminar: debe responder 403
+DELETE {{api}}/fotos/1
+Authorization: Bearer {{tokenAna}}
+
+### Iniciar sesión como administrador: copia access_token en @tokenAdmin
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@album.com",
+  "password": "Admin12345"
+}
+
+### El administrador puede eliminar: debe responder 204
+DELETE {{api}}/fotos/1
+Authorization: Bearer {{tokenAdmin}}
