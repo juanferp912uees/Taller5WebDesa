@@ -2,28 +2,10 @@
 @tokenAna = PEGA_AQUI_EL_TOKEN_DE_ANA
 @tokenAdmin = PEGA_AQUI_EL_TOKEN_DEL_ADMIN
 
-### Listar con filtros
+### Listar fotos con filtros (público)
 GET {{api}}/fotos?min=3&max=5&q=foto&page=1&limit=5
 
-### Crear
-POST {{api}}/fotos
-Content-Type: application/json
-
-{
-  "titulo": "Cerro Santa Ana",
-  "calificacion": 4.8,
-  "ruta": "https://picsum.photos/id/1/600/400",
-  "albumId": 2,
-  "etiquetas": ["ciudad", "faro"]
-}
-
-### Actualizar parcialmente
-PATCH {{api}}/fotos/21
-Content-Type: application/json
-
-{ "calificacion": 5 }
-
-### Foto sin token: debe responder 401
+### Crear foto sin token: debe responder 401
 POST {{api}}/fotos
 Content-Type: application/json
 
@@ -39,7 +21,7 @@ Content-Type: application/json
   "password": "Secreta123"
 }
 
-### Repetir el registro de Ana: debe responder 409
+### Repetir registro de Ana: debe responder 409
 POST {{api}}/auth/registro
 Content-Type: application/json
 
@@ -49,7 +31,7 @@ Content-Type: application/json
   "password": "Secreta123"
 }
 
-### Iniciar sesión como Ana: copia access_token en @tokenAna
+### Iniciar sesión como Ana; copia access_token en @tokenAna
 POST {{api}}/auth/login
 Content-Type: application/json
 
@@ -58,11 +40,38 @@ Content-Type: application/json
   "password": "Secreta123"
 }
 
-### Ana no puede eliminar: debe responder 403
+### Crear foto como Ana: debe responder 201; la foto queda de Ana
+POST {{api}}/fotos
+Authorization: Bearer {{tokenAna}}
+Content-Type: application/json
+
+{
+  "titulo": "Cerro Santa Ana",
+  "calificacion": 4.8,
+  "ruta": "https://picsum.photos/id/1/600/400",
+  "albumId": 2,
+  "etiquetas": ["ciudad", "faro"]
+}
+
+### Ana edita su propia foto 21: debe responder 200
+PATCH {{api}}/fotos/21
+Authorization: Bearer {{tokenAna}}
+Content-Type: application/json
+
+{ "calificacion": 5 }
+
+### Ana intenta editar una foto del admin: debe responder 403
+PATCH {{api}}/fotos/1
+Authorization: Bearer {{tokenAna}}
+Content-Type: application/json
+
+{ "calificacion": 4 }
+
+### Ana intenta eliminar una foto: debe responder 403
 DELETE {{api}}/fotos/1
 Authorization: Bearer {{tokenAna}}
 
-### Iniciar sesión como administrador: copia access_token en @tokenAdmin
+### Iniciar sesión como admin; copia access_token en @tokenAdmin
 POST {{api}}/auth/login
 Content-Type: application/json
 
@@ -71,6 +80,13 @@ Content-Type: application/json
   "password": "Admin12345"
 }
 
-### El administrador puede eliminar: debe responder 204
+### Admin edita foto 1: debe responder 200
+PATCH {{api}}/fotos/1
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{ "calificacion": 4 }
+
+### Admin elimina foto 1: debe responder 204
 DELETE {{api}}/fotos/1
 Authorization: Bearer {{tokenAdmin}}

@@ -18,16 +18,16 @@ async function bootstrap() {
       email: 'admin@album.com',
     });
 
-    if (!adminExistente) {
-      await usuariosRepo.save(
+    const admin =
+      adminExistente ??
+      (await usuariosRepo.save(
         usuariosRepo.create({
           nombre: 'Admin',
           email: 'admin@album.com',
           password: await bcrypt.hash('Admin12345', 10),
           rol: Rol.ADMIN,
         }),
-      );
-    }
+      ));
 
     await ds.query(
       'TRUNCATE TABLE fotos_etiquetas, fotos, etiquetas, albumes RESTART IDENTITY CASCADE',
@@ -52,6 +52,7 @@ async function bootstrap() {
         calificacion: Math.round(Math.random() * 50) / 10,
         ruta: `https://picsum.photos/id/${i * 10}/600/400`,
         album: azar(albumes),
+        autor: admin,
         etiquetas: [...new Set([azar(etiquetas), azar(etiquetas)])],
       });
     }

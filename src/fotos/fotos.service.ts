@@ -1,6 +1,13 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Between, ILike, In, Repository } from 'typeorm';
+import { Rol } from '../usuarios/entities/usuario.entity.js';
+import { Usuario } from '../usuarios/entities/usuario.entity.js';
+import type { UsuarioAutenticado } from '../auth/decorators.js';
 import type { CreateFotoDto } from './dto/create-foto.dto.js';
 import type { QueryFotosDto } from './dto/query-fotos.dto.js';
 import type { UpdateFotoDto } from './dto/update-foto.dto.js';
@@ -50,7 +57,7 @@ export class FotosService {
           ? { etiquetas: { texto: etiqueta.trim() } }
           : {}),
       },
-      relations: { album: true, etiquetas: true },
+      relations: { album: true, etiquetas: true, autor: true },
       order: { calificacion: orden === 'desc' ? 'DESC' : 'ASC' },
       skip: (page - 1) * limit,
       take: limit,
@@ -62,7 +69,7 @@ export class FotosService {
   async findOne(id: number): Promise<Foto> {
     const foto = await this.fotosRepo.findOne({
       where: { id },
-      relations: { album: true, etiquetas: true },
+      relations: { album: true, etiquetas: true, autor: true },
     });
 
     if (!foto) {
@@ -72,10 +79,14 @@ export class FotosService {
     return foto;
   }
 
-  async create({ albumId, etiquetas, ...datos }: CreateFotoDto): Promise<Foto> {
+  async create(
+    { albumId, etiquetas, ...datos }: CreateFotoDto,
+    autorId: number,
+  ): Promise<Foto> {
     const foto = this.fotosRepo.create({
       ...datos,
       album: albumId ? { id: albumId } : null,
+      autor: { id: autorId } as Usuario,
       etiquetas: await this.buscarOCrearEtiquetas(etiquetas),
     });
     const guardada = await this.fotosRepo.save(foto);
@@ -85,8 +96,12 @@ export class FotosService {
   async update(
     id: number,
     { albumId, etiquetas, ...datos }: UpdateFotoDto,
+    usuario: UsuarioAutenticado,
   ): Promise<Foto> {
     const foto = await this.findOne(id);
+    if (foto.autor?.id !== usuario.sub && usuario.rol !== Rol.ADMIN) {
+      throw new ForbiddenException('No tienes permiso para editar esta foto');
+    }
     Object.assign(foto, datos);
     if (albumId !== undefined) foto.album = { id: albumId } as Foto['album'];
     if (etiquetas) foto.etiquetas = await this.buscarOCrearEtiquetas(etiquetas);
