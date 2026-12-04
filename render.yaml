@@ -20,7 +20,7 @@ services:
     runtime: static
     rootDir: album-web
     buildCommand: npm ci && npm run build
-    staticPublishPath: dist/album-web
+    staticPublishPath: dist/album-web/browser
     envVars:
       - key: API_URL
         sync: false
