@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: taller3-api
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: npm run start:prod
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CORS_ORIGIN
+        sync: false
+
+  - type: web
+    name: taller3-web
+    runtime: static
+    rootDir: album-web
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist/album-web
+    envVars:
+      - key: API_URL
+        sync: false

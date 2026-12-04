@@ -1,0 +1,17 @@
+<nav class="navbar navbar-expand navbar-dark bg-dark">
+  <div class="container">
+    <a class="navbar-brand" routerLink="/">Álbum de fotos</a>
+    <div class="d-flex gap-3 align-items-center">
+      <a class="nav-link text-white" routerLink="/">Galería</a>
+      @if (auth.autenticado()) {
+        <a class="nav-link text-white" routerLink="/fotos/nueva">Nueva foto</a>
+        <button class="btn btn-outline-light btn-sm" (click)="auth.logout()">Salir</button>
+      } @else {
+        <a class="nav-link text-white" routerLink="/login">Iniciar sesión</a>
+      }
+    </div>
+  </div>
+</nav>
+<main class="container py-4">
+  <router-outlet />
+</main>

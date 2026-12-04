@@ -6,6 +6,7 @@ import {
   HttpStatus,
   Post,
 } from '@nestjs/common';
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { UsuarioActual } from './decorators.js';
 import type { UsuarioAutenticado } from './decorators.js';
 import { AuthService } from './auth.service.js';
@@ -15,6 +16,7 @@ import { RegistroDto } from './dto/registro.dto.js';
 import { Public } from './decorators.js';
 
 @Controller('auth')
+@ApiTags('auth')
 export class AuthController {
   constructor(
     private readonly authService: AuthService,
@@ -35,6 +37,7 @@ export class AuthController {
   }
 
   @Get('perfil')
+  @ApiBearerAuth()
   perfil(@UsuarioActual() usuario: UsuarioAutenticado) {
     return this.usuariosService.findById(usuario.sub);
   }
